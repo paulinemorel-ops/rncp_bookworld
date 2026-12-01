@@ -65,7 +65,7 @@ Exécutez d'abord `python pipeline.py` : l'API lit la table `sales_by_country` d
 
 | Méthode | Route | Authentification | Description |
 |---|---|---|---|
-| GET | `/health` | Non | Indique que l'API répond |
+| GET | `/health` | Non | Indique que l'API répond et que `bookworld_final.db` existe (sinon `503`) |
 | GET | `/sales-by-country` | Oui (Bearer) | Ventes agrégées par pays |
 
 ## 4. Utiliser l'authentification par token (API)
@@ -74,7 +74,8 @@ Le token est envoyé dans l'en-tête `Authorization` :
 
 ```bash
 curl http://127.0.0.1:8000/health
-# {"status":"ok"}
+# {"status":"ok"}   (base présente)
+# Si bookworld_final.db est absente : HTTP 503 et {"status":"error","detail":"Base finale absente"}
 
 curl -H "Authorization: Bearer remplacez-par-un-secret-de-votre-choix" http://127.0.0.1:8000/sales-by-country
 
@@ -82,7 +83,7 @@ curl -i http://127.0.0.1:8000/sales-by-country
 # HTTP/1.1 401 UNAUTHORIZED   (token absent ou invalide)
 ```
 
-Codes de retour : `200` succès, `401` token manquant ou invalide, `503` base finale indisponible (lancez d'abord `pipeline.py`).
+Codes de retour : `200` succès, `401` token manquant ou invalide, `503` base finale indisponible, sur `/health` comme sur `/sales-by-country` (lancez d'abord `pipeline.py`).
 
 ### Exemple de réponse JSON
 

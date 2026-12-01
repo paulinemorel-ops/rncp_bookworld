@@ -5,7 +5,7 @@ Lancer :
     python api.py
 
 Routes :
-    GET /health            -> état de l'API (sans token)
+    GET /health            -> état de l'API et de la base (sans token)
     GET /sales-by-country  -> ventes par pays (header  Authorization: Bearer <token>)
 """
 import os
@@ -39,6 +39,8 @@ def token_is_valid():
 
 @app.get("/health")
 def health():
+    if not Path(FINAL_DB).exists():  # sans base, l'API ne peut pas répondre : 503
+        return jsonify(status="error", detail="Base finale absente"), 503
     return jsonify(status="ok")
 
 

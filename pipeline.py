@@ -136,18 +136,19 @@ def clean_sales(df_sales):
     df = df_sales.drop(columns=PERSONAL_COLUMNS)
     nb_avant = len(df)
 
+    # Formats : espaces en trop et majuscules, AVANT les doublons,
+    # sinon "ORD001" et " ord001" seraient vues comme deux commandes différentes
+    for colonne in ["order_id", "book_id", "country_code", "channel_code", "book_name"]:
+        df[colonne] = df[colonne].str.strip()
+    for colonne in ["order_id", "book_id", "country_code", "channel_code"]:
+        df[colonne] = df[colonne].str.upper()
+    df["order_date"] = pd.to_datetime(df["order_date"], format="%Y-%m-%d", errors="coerce")
+
     # Doublons : une commande ne doit apparaître qu'une seule fois
     df = df.drop_duplicates(subset="order_id")
 
     # Valeurs manquantes : on supprime les lignes incomplètes
     df = df.dropna()
-
-    # Formats : espaces en trop, majuscules pour les codes, date au format AAAA-MM-JJ
-    for colonne in ["order_id", "book_id", "country_code", "channel_code", "book_name"]:
-        df[colonne] = df[colonne].str.strip()
-    df["country_code"] = df["country_code"].str.upper()
-    df["channel_code"] = df["channel_code"].str.upper()
-    df["order_date"] = pd.to_datetime(df["order_date"], format="%Y-%m-%d", errors="coerce")
 
     # Valeurs incohérentes : date illisible, quantité <= 0, remise hors de 0 à 1
     valide = (

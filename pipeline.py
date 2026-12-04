@@ -76,8 +76,13 @@ def extract_reference():
             "SELECT country_code, country_name FROM countries WHERE is_active = 0",
             con,
         )
+        # Requête avec filtre : pays actifs
+        df_pays_actifs = pd.read_sql_query(
+            "SELECT country_code, country_name FROM countries WHERE is_active = 1",
+            con,
+        )
 
-    return df_pays, df_canaux, df_pays_inactifs
+    return df_pays, df_canaux, df_pays_inactifs, df_pays_actifs
 
 
 def scrape_catalog():
@@ -281,8 +286,11 @@ def run_pipeline():
     print(f"Ventes : {len(df_sales)} lignes lues")
 
     # Lecture des données de référence (SQLite)
-    df_pays, df_canaux, df_pays_inactifs = extract_reference()
-    print(f"Pays : {len(df_pays)} | Canaux : {len(df_canaux)} | Pays inactifs : {len(df_pays_inactifs)}")
+    df_pays, df_canaux, df_pays_inactifs, df_pays_actifs = extract_reference()
+    print(
+        f"Pays : {len(df_pays)} | Canaux : {len(df_canaux)} | "
+        f"Pays actifs : {len(df_pays_actifs)} | Pays inactifs : {len(df_pays_inactifs)}"
+    )
 
     # Pays inactifs qui ont quand même des ventes : on les garde, mais on prévient
     inactifs_avec_ventes = set(df_pays_inactifs["country_code"]) & set(df_sales["country_code"])
